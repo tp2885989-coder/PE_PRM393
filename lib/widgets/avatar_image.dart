@@ -16,10 +16,10 @@ class AvatarImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final value = avatar?.trim() ?? '';
+    final avatarString = avatar?.trim() ?? '';
 
     Widget imageWidget;
-    if (value.isEmpty || value == defaultAvatarPath) {
+    if (avatarString.isEmpty || avatarString == defaultAvatarPath) {
       imageWidget = Image.asset(
         defaultAvatarPath,
         width: radius * 2,
@@ -27,17 +27,17 @@ class AvatarImage extends StatelessWidget {
         fit: BoxFit.cover,
         errorBuilder: (_, __, ___) => _AvatarPlaceholder(radius: radius),
       );
-    } else if (value.startsWith('http://') || value.startsWith('https://') || value.startsWith('blob:')) {
+    } else if (avatarString.startsWith('http://') || avatarString.startsWith('https://') || avatarString.startsWith('blob:')) {
       imageWidget = Image.network(
-        value,
+        avatarString,
         width: radius * 2,
         height: radius * 2,
         fit: BoxFit.cover,
         errorBuilder: (_, __, ___) => _AvatarPlaceholder(radius: radius),
       );
-    } else if (!kIsWeb && value.isNotEmpty && !value.startsWith('assets/')) {
+    } else if (!kIsWeb && avatarString.isNotEmpty && !avatarString.startsWith('assets/')) {
       imageWidget = Image.file(
-        File(value),
+        File(avatarString),
         width: radius * 2,
         height: radius * 2,
         fit: BoxFit.cover,
@@ -45,7 +45,7 @@ class AvatarImage extends StatelessWidget {
       );
     } else {
       imageWidget = Image.asset(
-        value,
+        avatarString,
         width: radius * 2,
         height: radius * 2,
         fit: BoxFit.cover,

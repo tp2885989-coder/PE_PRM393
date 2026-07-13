@@ -3,9 +3,9 @@ import '../models/user.dart';
 abstract class UserRepository {
   Future<List<UserModel>> getUsers();
 
-  Future<void> addUser(UserModel user);
+  Future<void> addUser(UserModel userToAdd);
 
-  Future<void> updateUser(UserModel user);
+  Future<void> updateUser(UserModel userToUpdate);
 
-  Future<void> deleteUser(int id);
+  Future<void> deleteUser(int userIdToDelete);
 }

@@ -51,8 +51,8 @@ class UserViewModel extends StateNotifier<UserState> {
     int nextId = 1;
     if (state.items.isNotEmpty) {
       nextId = state.items
-              .map((u) => u.id)
-              .reduce((val, element) => val > element ? val : element) +
+              .map((user) => user.id)
+              .reduce((maxValue, currentElement) => maxValue > currentElement ? maxValue : currentElement) +
           1;
     }
     
@@ -67,16 +67,16 @@ class UserViewModel extends StateNotifier<UserState> {
     state = state.copyWith(items: <UserModel>[...state.items, newUser]);
   }
 
-  Future<void> updateUser(UserModel user) async {
-    await repository.updateUser(user);
-    final newItems = state.items.map((u) => u.id == user.id ? user : u).toList();
-    state = state.copyWith(items: newItems);
+  Future<void> updateUser(UserModel userToUpdate) async {
+    await repository.updateUser(userToUpdate);
+    final updatedItemsList = state.items.map((existingUser) => existingUser.id == userToUpdate.id ? userToUpdate : existingUser).toList();
+    state = state.copyWith(items: updatedItemsList);
   }
 
-  Future<void> deleteUser(int id) async {
-    await repository.deleteUser(id);
-    final newItems = state.items.where((u) => u.id != id).toList();
-    state = state.copyWith(items: newItems);
+  Future<void> deleteUser(int userIdToDelete) async {
+    await repository.deleteUser(userIdToDelete);
+    final remainingItemsList = state.items.where((existingUser) => existingUser.id != userIdToDelete).toList();
+    state = state.copyWith(items: remainingItemsList);
   }
 }
 

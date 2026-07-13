@@ -25,8 +25,8 @@ class DatabaseHelper {
     );
   }
 
-  Future<void> _onCreate(Database db, int version) async {
-    await db.execute('''
+  Future<void> _onCreate(Database database, int version) async {
+    await database.execute('''
       CREATE TABLE users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         fullName TEXT NOT NULL,

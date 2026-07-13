@@ -15,7 +15,7 @@ class UserListScreen extends ConsumerStatefulWidget {
 }
 
 class _UserListScreenState extends ConsumerState<UserListScreen> {
-  final _formKey = GlobalKey<FormState>();
+  final _userFormKey = GlobalKey<FormState>();
   final _fullNameController = TextEditingController();
   final _emailController = TextEditingController();
   final _avatarController = TextEditingController();
@@ -32,7 +32,7 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(userViewModelProvider);
+    final userState = ref.watch(userViewModelProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -42,16 +42,16 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
         actions: <Widget>[
           IconButton(
             icon: const Icon(Icons.add),
-            onPressed: _cancelEdit,
+            onPressed: _cancelUserEditing,
           ),
         ],
       ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final isLandscape = constraints.maxWidth >= constraints.maxHeight;
+            final isLandscapeOrientation = constraints.maxWidth >= constraints.maxHeight;
 
-            if (isLandscape) {
+            if (isLandscapeOrientation) {
               return Padding(
                 padding: const EdgeInsets.all(12),
                 child: Row(
@@ -65,8 +65,8 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
                     Expanded(
                       flex: 3,
                       child: _buildUserList(
-                        users: state.items,
-                        isLandscape: isLandscape,
+                        users: userState.items,
+                        isLandscape: isLandscapeOrientation,
                       ),
                     ),
                   ],
@@ -81,8 +81,8 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
                     const SizedBox(height: 12),
                     Expanded(
                       child: _buildUserList(
-                        users: state.items,
-                        isLandscape: isLandscape,
+                        users: userState.items,
+                        isLandscape: isLandscapeOrientation,
                       ),
                     ),
                   ],
@@ -97,7 +97,7 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
 
   Widget _buildForm() {
     return Form(
-      key: _formKey,
+      key: _userFormKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -117,7 +117,7 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
               border: OutlineInputBorder(),
               contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             ),
-            validator: _validateFullName,
+            validator: _validateFullNameInput,
           ),
           const SizedBox(height: 8),
           const Text(
@@ -136,7 +136,7 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
               border: OutlineInputBorder(),
               contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             ),
-            validator: _validateEmail,
+            validator: _validateEmailInput,
           ),
           const SizedBox(height: 8),
           const Text(
@@ -159,7 +159,7 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
               ),
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             ),
-            validator: _validateAvatar,
+            validator: _validateAvatarInput,
           ),
           const SizedBox(height: 10),
           Row(
@@ -167,7 +167,7 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
               Expanded(
                 child: ElevatedButton(
                   key: const Key('btn_add_user'),
-                  onPressed: _handleSubmit,
+                  onPressed: _submitUserForm,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blue,
                     foregroundColor: Colors.white,
@@ -186,7 +186,7 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
                 const SizedBox(width: 8),
                 OutlinedButton(
                   key: const Key('btn_cancel_edit'),
-                  onPressed: _cancelEdit,
+                  onPressed: _cancelUserEditing,
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
@@ -207,14 +207,14 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
     required List<UserModel> users,
     required bool isLandscape,
   }) {
-    final media = MediaQuery.of(context);
-    final isTablet = media.size.shortestSide >= 600;
-    final crossAxisCount = isTablet ? 2 : (isLandscape ? 2 : 1);
+    final mediaQueryData = MediaQuery.of(context);
+    final isTabletDevice = mediaQueryData.size.shortestSide >= 600;
+    final gridCrossAxisCount = isTabletDevice ? 2 : (isLandscape ? 2 : 1);
 
     return GridView.builder(
       key: const Key('user_list'),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
+        crossAxisCount: gridCrossAxisCount,
         mainAxisExtent: 104,
         crossAxisSpacing: 8,
         mainAxisSpacing: 8,
@@ -226,13 +226,13 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             key: Key('user_item_${user.id}'),
-            onTap: () => _openDetail(user),
+            onTap: () => _navigateToUserDetail(user),
             child: Padding(
               padding: const EdgeInsets.all(8),
               child: Row(
                 children: <Widget>[
                   GestureDetector(
-                    onTap: () => _openDetail(user),
+                    onTap: () => _navigateToUserDetail(user),
                     child: AvatarImage(
                       key: Key('user_item_avatar_${user.id}'),
                       avatar: user.avatar,
@@ -270,14 +270,14 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
                   IconButton(
                     key: Key('user_item_edit_${user.id}'),
                     icon: const Icon(Icons.edit),
-                    onPressed: () => _startEdit(user),
+                    onPressed: () => _initializeUserEditing(user),
                     visualDensity: VisualDensity.compact,
                     tooltip: 'Sửa',
                   ),
                   IconButton(
                     key: Key('user_item_delete_${user.id}'),
                     icon: const Icon(Icons.delete),
-                    onPressed: () => _confirmDelete(user),
+                    onPressed: () => _showDeleteConfirmationDialog(user),
                     visualDensity: VisualDensity.compact,
                     tooltip: 'Xoá',
                   ),
@@ -290,36 +290,36 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
     );
   }
 
-  String? _validateFullName(String? value) {
-    if (value == null || value.trim().isEmpty) {
+  String? _validateFullNameInput(String? inputValue) {
+    if (inputValue == null || inputValue.trim().isEmpty) {
       return 'Họ và tên không được để trống';
     }
-    if (value.trim().length < 2) {
+    if (inputValue.trim().length < 2) {
       return 'Họ và tên tối thiểu 2 ký tự';
     }
     return null;
   }
 
-  String? _validateEmail(String? value) {
-    if (value == null || value.trim().isEmpty) {
+  String? _validateEmailInput(String? inputValue) {
+    if (inputValue == null || inputValue.trim().isEmpty) {
       return 'Email không đúng định dạng';
     }
-    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-    if (!emailRegex.hasMatch(value.trim())) {
+    final emailValidationRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+    if (!emailValidationRegex.hasMatch(inputValue.trim())) {
       return 'Email không đúng định dạng';
     }
     return null;
   }
 
-  String? _validateAvatar(String? value) {
-    if (value == null || value.trim().isEmpty) {
+  String? _validateAvatarInput(String? inputValue) {
+    if (inputValue == null || inputValue.trim().isEmpty) {
       return 'Vui lòng chọn ảnh đại diện';
     }
     return null;
   }
 
   void _showAvatarPicker() {
-    final List<String> avatars = [
+    final List<String> predefinedAvatarPaths = [
       defaultAvatarPath,
     ];
 
@@ -344,7 +344,7 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
                 title: const Text('Chọn ảnh từ thiết bị (Gallery)'),
                 onTap: () async {
                   Navigator.pop(context);
-                  await _pickImageFromDevice();
+                  await _pickAvatarImageFromGallery();
                 },
               ),
               const Divider(height: 1),
@@ -359,16 +359,16 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: avatars.map((avatar) {
+                  children: predefinedAvatarPaths.map((avatarPath) {
                     return GestureDetector(
                       onTap: () {
                         setState(() {
-                          _avatarController.text = avatar;
+                          _avatarController.text = avatarPath;
                         });
                         Navigator.pop(context);
                       },
                       child: AvatarImage(
-                        avatar: avatar,
+                        avatar: avatarPath,
                         radius: 28,
                       ),
                     );
@@ -383,13 +383,13 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
     );
   }
 
-  Future<void> _pickImageFromDevice() async {
+  Future<void> _pickAvatarImageFromGallery() async {
     try {
-      final ImagePicker picker = ImagePicker();
-      final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-      if (image != null) {
+      final ImagePicker imagePicker = ImagePicker();
+      final XFile? pickedImageFile = await imagePicker.pickImage(source: ImageSource.gallery);
+      if (pickedImageFile != null) {
         setState(() {
-          _avatarController.text = image.path;
+          _avatarController.text = pickedImageFile.path;
         });
       }
     } catch (e) {
@@ -397,11 +397,11 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
     }
   }
 
-  Future<void> _handleSubmit() async {
-    if (_formKey.currentState == null) return;
+  Future<void> _submitUserForm() async {
+    if (_userFormKey.currentState == null) return;
 
-    final isValid = _formKey.currentState!.validate();
-    if (!isValid) {
+    final isFormValid = _userFormKey.currentState!.validate();
+    if (!isFormValid) {
       if (_editingUser != null) {
         setState(() {
           _fullNameController.clear();
@@ -422,50 +422,50 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
         avatar: avatar,
       );
     } else {
-      final updatedUser = _editingUser!.copyWith(
+      final modifiedUser = _editingUser!.copyWith(
         fullName: fullName,
         email: email,
         avatar: avatar,
       );
-      await ref.read(userViewModelProvider.notifier).updateUser(updatedUser);
+      await ref.read(userViewModelProvider.notifier).updateUser(modifiedUser);
     }
 
     setState(() {
       _editingUser = null;
-      _formKey.currentState!.reset();
+      _userFormKey.currentState!.reset();
       _fullNameController.clear();
       _emailController.clear();
       _avatarController.clear();
     });
   }
 
-  void _startEdit(UserModel user) {
+  void _initializeUserEditing(UserModel userToEdit) {
     setState(() {
-      _editingUser = user;
-      _fullNameController.text = user.fullName;
-      _emailController.text = user.email;
-      _avatarController.text = user.avatar;
+      _editingUser = userToEdit;
+      _fullNameController.text = userToEdit.fullName;
+      _emailController.text = userToEdit.email;
+      _avatarController.text = userToEdit.avatar;
     });
   }
 
-  void _cancelEdit() {
+  void _cancelUserEditing() {
     setState(() {
       _editingUser = null;
-      _formKey.currentState?.reset();
+      _userFormKey.currentState?.reset();
       _fullNameController.clear();
       _emailController.clear();
       _avatarController.clear();
     });
   }
 
-  Future<void> _confirmDelete(UserModel user) async {
+  Future<void> _showDeleteConfirmationDialog(UserModel userToDelete) async {
     showDialog<void>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
           key: const Key('delete_confirm_dialog'),
           title: const Text('Xác nhận xoá'),
-          content: Text('Bạn có chắc chắn muốn xoá người dùng ${user.fullName}?'),
+          content: Text('Bạn có chắc chắn muốn xoá người dùng ${userToDelete.fullName}?'),
           actions: <Widget>[
             TextButton(
               key: const Key('btn_cancel_delete'),
@@ -475,7 +475,7 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
             TextButton(
               key: const Key('btn_confirm_delete'),
               onPressed: () {
-                ref.read(userViewModelProvider.notifier).deleteUser(user.id);
+                ref.read(userViewModelProvider.notifier).deleteUser(userToDelete.id);
                 Navigator.of(context).pop();
               },
               child: const Text('Xoá'),
@@ -486,11 +486,11 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
     );
   }
 
-  void _openDetail(UserModel user) {
-    // TODO: Navigator.push sang UserDetailScreen(user: user).
+  void _navigateToUserDetail(UserModel selectedUser) {
+    // TODO: Navigator.push sang UserDetailScreen(user: selectedUser).
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => UserDetailScreen(user: user),
+        builder: (_) => UserDetailScreen(user: selectedUser),
       ),
     );
   }

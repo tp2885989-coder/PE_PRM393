@@ -26,20 +26,20 @@ class InMemoryUserRepository implements UserRepository {
   }
 
   @override
-  Future<void> addUser(UserModel user) async {
-    _users.add(user);
+  Future<void> addUser(UserModel userToAdd) async {
+    _users.add(userToAdd);
   }
 
   @override
-  Future<void> updateUser(UserModel user) async {
-    final index = _users.indexWhere((u) => u.id == user.id);
+  Future<void> updateUser(UserModel userToUpdate) async {
+    final index = _users.indexWhere((existingUser) => existingUser.id == userToUpdate.id);
     if (index != -1) {
-      _users[index] = user;
+      _users[index] = userToUpdate;
     }
   }
 
   @override
-  Future<void> deleteUser(int id) async {
-    _users.removeWhere((u) => u.id == id);
+  Future<void> deleteUser(int userIdToDelete) async {
+    _users.removeWhere((existingUser) => existingUser.id == userIdToDelete);
   }
 }
